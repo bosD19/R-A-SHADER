@@ -1,0 +1,39 @@
+
+name: Build R-A Shader APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'RA_Shader_Android_Source.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract source
+        run: |
+          unzip -q RA_Shader_Android_Source.zip -d source
+
+      - name: Build APK
+        run: |
+          cd source/RA_Shader_Android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: RA-Shader-APK
+          path: source/RA_Shader_Android/app/build/outputs/apk/debug/app-debug.apk
